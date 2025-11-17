@@ -1,16 +1,8 @@
-import os
+import streamlit as st
 import pandas as pd
 import xgboost as xgb
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import LabelEncoder
-from flask import Flask, render_template, request
-
-# 更改当前工作目录
-os.chdir("E:\\PythonProject")  # 将工作目录更改为 E:\PythonProject
-
-# 创建 Flask 应用
-app = Flask(__name__)
-
 
 # 数据加载与预处理
 def load_and_train_model():
@@ -53,49 +45,46 @@ def load_and_train_model():
 
     return model
 
-
 # 加载训练好的模型
 model = load_and_train_model()
 
+# Streamlit 应用界面
+def main():
+    st.title('SIC 28-day Mortality Prediction')
 
-# 首页路由
-@app.route('/')
-def home():
-    return render_template('index.html')
+    # 创建输入字段
+    age = st.number_input("Age", min_value=0, max_value=100, value=50)
+    rdw = st.number_input("Rdw (%)", min_value=0.0, max_value=100.0, value=14.5)
+    anion_gap = st.number_input("Anion gap (mmol/l)", min_value=0.0, max_value=30.0, value=10.0)
+    lactate = st.number_input("Lactate (mmol/L)", min_value=0.0, max_value=20.0, value=3.5)
+    ptt = st.number_input("PTT", min_value=0.0, max_value=100.0, value=30.0)
+    total_bilirubin = st.number_input("Total Bilirubin (mg/dL)", min_value=0.0, max_value=10.0, value=1.0)
+    bun = st.number_input("BUN (mg/dL)", min_value=0.0, max_value=100.0, value=20.0)
+    heart_rate = st.number_input("Heart Rate (times/min)", min_value=0, max_value=200, value=80)
+    spo2 = st.number_input("SPO2 (%)", min_value=0, max_value=100, value=98)
+    vasopressor = st.selectbox("Vasopressor", options=[0, 1])
 
+    # 按钮触发预测
+    if st.button('Predict'):
+        # 构建特征数据
+        features = pd.DataFrame([[age, rdw, anion_gap, lactate, ptt, total_bilirubin, bun, heart_rate, spo2, vasopressor]],
+                                columns=["Age", "Rdw", "Anion gap", "Lactate", "PTT", "Total bilirubin", "BUN",
+                                         "Heart rate", "SPO2", "Vasopressor"])
 
-# 预测路由
-@app.route('/predict', methods=['POST'])
-def predict():
-    # 从前端获取输入数据
-    age = float(request.form['age'])
-    rdw = float(request.form['rdw'])
-    anion_gap = float(request.form['anion_gap'])
-    lactate = float(request.form['lactate'])
-    ptt = float(request.form['ptt'])
-    total_bilirubin = float(request.form['total_bilirubin'])
-    bun = float(request.form['bun'])
-    heart_rate = float(request.form['heart_rate'])
-    spo2 = float(request.form['spo2'])
-    vasopressor = float(request.form['vasopressor'])
+        # 转换为 XGBoost DMatrix 格式
+        dmatrix = xgb.DMatrix(features)
 
-    # 构建特征数据并确保列名与训练时一致
-    features = pd.DataFrame([[age, rdw, anion_gap, lactate, ptt, total_bilirubin, bun, heart_rate, spo2, vasopressor]],
-                            columns=["Age", "Rdw", "Anion gap", "Lactate", "PTT", "Total bilirubin", "BUN",
-                                     "Heart rate", "SPO2", "Vasopressor"])
+        # 使用模型进行预测
+        prediction = model.predict(dmatrix)
 
-    # 转换为 XGBoost DMatrix 格式
-    dmatrix = xgb.DMatrix(features)
-
-    # 使用模型进行预测
-    prediction = model.predict(dmatrix)
-
-    # 返回预测结果
-    return render_template('index.html', prediction_text=f'Predicted value for SIC=1: {prediction[0]:.4f}')
+        # 显示预测结果
+        st.write(f'Predicted value for SIC=1: {prediction[0]:.4f}')
 
 
+# 运行 Streamlit 应用
 if __name__ == "__main__":
-    app.run(debug=True)
+    main()
+
 
 
 
