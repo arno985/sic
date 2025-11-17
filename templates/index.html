@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIC 28-day Mortality Prediction</title>
+</head>
+<body>
+    <div style="width: 50%; margin: auto; padding: 20px; border: 1px solid #ccc;">
+        <h1>SIC 28-day Mortality Prediction</h1>
+
+        <form action="/predict" method="POST">
+            <label for="age">Age (years):</label><br>
+            <input type="number" id="age" name="age" value="50"><br><br>
+
+            <label for="rdw">Rdw (%):</label><br>
+            <input type="number" id="rdw" name="rdw" value="14.5"><br><br>
+
+            <label for="anion_gap">Anion gap (mmol/l):</label><br>
+            <input type="number" id="anion_gap" name="anion_gap" value="10"><br><br>
+
+            <label for="lactate">Lactate (mmol/L):</label><br>
+            <input type="number" id="lactate" name="lactate" value="3.5"><br><br>
+
+            <label for="ptt">PTT:</label><br>
+            <input type="number" id="ptt" name="ptt" value="30"><br><br>
+
+            <label for="total_bilirubin">Total Bilirubin (mg/dL):</label><br>
+            <input type="number" id="total_bilirubin" name="total_bilirubin" value="1.0"><br><br>
+
+            <label for="bun">BUN (mg/dL):</label><br>
+            <input type="number" id="bun" name="bun" value="20"><br><br>
+
+            <label for="heart_rate">Heart Rate (times/min):</label><br>
+            <input type="number" id="heart_rate" name="heart_rate" value="80"><br><br>
+
+            <label for="spo2">SPO2 (%):</label><br>
+            <input type="number" id="spo2" name="spo2" value="98"><br><br>
+
+            <label for="vasopressor">Vasopressor:</label><br>
+            <input type="number" id="vasopressor" name="vasopressor" value="1" min="0" max="1"><br><br>
+
+            <input type="submit" value="Predict">
+        </form>
+
+        {% if prediction_text %}
+        <h3>{{ prediction_text }}</h3>
+        {% endif %}
+    </div>
+</body>
+</html>
+
+
+
+
